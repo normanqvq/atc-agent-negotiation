@@ -97,18 +97,21 @@ The same table drives the UI's Trust screen and `src/rules.py`. It lives in [`da
 
 20 real ATL arrivals × 3 condition sets = 60 runs with `claude-haiku-5-5` agents. Full write-up in [`docs/EVAL.md`](docs/EVAL.md); rerun with `scripts/evaluate.py`.
 
+- **Consensus within 3 rounds: 47 / 60.** In the other 13 runs the chief picked the cheapest legal option.
+- **No plan can break a hard rule.** Agents may only pick candidate ids that the rulebook has already checked, so every illegal option on their menu (103 across the 60 runs) is blocked before it can be chosen. This holds by construction; it is a property of the design, not a measured success rate.
+
+Delay compared with two baselines from the same rulebook:
+
 | | Avg delay (min) | Missed connections | Ramp overtime (min) |
 |---|:---:|:---:|:---:|
-| First come, first served (status quo, no gate coordination) | 81.4 | 760 | 1900 |
+| First come, first served (no gate coordination) | 81.4 | 760 | 1900 |
 | **Concord** (3-desk negotiation) | **48.3** | **224** | **810** |
 | Omniscient optimiser (upper bound) | 48.2 | 224 | 804 |
 
-- Consensus within 3 rounds: **47 / 60**. The rest ended with the chief picking the cheapest legal option.
-- Injected illegal proposals blocked by the rule layer: **103 / 103**.
+Read this table as a check inside our own model, not as a headline result. In our simulator the first-come-first-served baseline keeps the original gate, which stays occupied for a while after the flight's ETA, so much of its extra delay comes from that modelling choice. Most of Concord's remaining delay is the flight's real delay from the 2015 data, which no plan can remove. And in the 13 runs without consensus the chief uses the optimiser's own rule, so part of the closeness to the upper bound is built in.
+
 - About 10 s and 10k tokens per run.
 - **Failure case we show on stage:** WN3917 under fog with a closed runway ended 9 cost points above the optimum, because each desk only sees its own data and the compromise the chief could build from their answers was not the cheapest legal one. Proposed fix: show every desk the soft cost of all legal options in round 2.
-
-The baselines run in our own simulator with the same rulebook, so the numbers are relative comparisons, not operational data.
 
 ## 🚀 Quick start
 
@@ -186,7 +189,12 @@ docs/             API.md, EVAL.md, TESTING.md, PLAN.md, PROGRESS.md (handoff), s
 
 Built in one day at Autonomous SG 2026 (NUS) for the Airbus AI & Aerospace track.
 
-[Norman Lyu](https://github.com/normanqvq) · [Ma Mingyang](https://github.com/MarcusMa06-code) · [Chris Chen](https://github.com/ChrisChen13) · [Simon Xu](https://github.com/Simon-Xu3)
+| | Built |
+|---|---|
+| [Norman Lyu](https://github.com/normanqvq) | team plan and data contracts, the rulebook (`src/rules.py`, `data/rules.json`), scenario and candidates (`src/scenario.py`, `src/candidates.py`), the evaluation harness (`scripts/evaluate.py`), integration and demo hardening |
+| [Chris Chen](https://github.com/ChrisChen13) | the chief, the 3-round negotiation loop and the API (`src/chief.py`, `src/negotiation.py`, `src/api.py`) |
+| [Simon Xu](https://github.com/Simon-Xu3) | the three Haiku desk agents (`src/agents.py`); ran the first Haiku evaluation |
+| [Ma Mingyang](https://github.com/MarcusMa06-code) | the final UI redesign, 3D intro and weather layer; ran the second Haiku evaluation |
 
 ## 📄 License
 
